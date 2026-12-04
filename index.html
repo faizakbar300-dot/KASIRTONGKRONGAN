@@ -639,8 +639,6 @@ function loginHTML(){
       '<div class="err" id="lerr" role="alert">'+esc(S.loginErr)+'</div>'+
       '<button class="btn big" type="submit">Masuk</button>'+
     '</form>'+
-    '<div class="acts"><button type="button" class="btn ghost sm" data-act="activate">Aktifkan akun pemilik</button><button type="button" class="btn ghost sm" data-act="forgot">Lupa sandi</button></div>'+
-    '<p class="hint">Akun pemilik: <b>'+OWNER_EMAIL+'</b>. Pertama kali: ketik sandi baru (minimal 6 karakter) di kolom Sandi, lalu ketuk <b>Aktifkan akun pemilik</b>.</p>'+
     '</section></div>';
 }
 function render(){
@@ -1344,21 +1342,6 @@ var app=$('app');
 function loginMsg(t){S.loginErr=t;var el=$('lerr');if(el)el.textContent=t}
 function enter(u){me=u;lsSet(SKEY,u.id);S.loginErr='';S.view='kasir';render()}
 var A={
-  activate:async function(){
-    if(D.users.some(function(u){return u.role==='owner'&&u.pw})){loginMsg('Akun pemilik sudah punya sandi. Masuk dengan sandi lama Anda.');return}
-    var p=$('lp').value;if(p.length<6){loginMsg('Ketik sandi baru minimal 6 karakter di kolom Sandi.');return}
-    if(!window.KasirAuth){loginMsg('Layanan login belum siap. Cek internet lalu coba lagi.');return}
-    loginMsg('Mengaktifkan akun pemilik…');
-    try{
-      await window.KasirAuth.create(OWNER_EMAIL,p);await window.KasirAuth.login(OWNER_EMAIL,p);
-      ensureOwner(D);var o=D.users.filter(function(u){return u.email===OWNER_EMAIL})[0];delete o.pw;save();enter(o);toast('Akun pemilik aktif');
-    }catch(err){loginMsg(/sudah terdaftar/.test(err.message)?'Akun pemilik sudah pernah diaktifkan. Masukkan sandinya lalu ketuk Masuk, atau ketuk Lupa sandi.':err.message)}
-  },
-  forgot:async function(){
-    var em=($('lu').value.trim()||OWNER_EMAIL).toLowerCase();
-    if(!window.KasirAuth){loginMsg('Layanan login belum siap. Cek internet lalu coba lagi.');return}
-    try{await window.KasirAuth.resetMail(em);loginMsg('Jika akun terdaftar, email atur ulang sandi dikirim ke '+em+'.')}catch(err){loginMsg(err.message)}
-  },
   showpw:function(t){var i=$('lp');if(!i)return;var on=i.type==='password';i.type=on?'text':'password';t.textContent=on?'Sembunyi':'Lihat'},
   logout:function(){try{window.KasirAuth&&window.KasirAuth.logout()}catch(e){}me=null;lsDel(SKEY);S.view='kasir';S.cart=[];S.loginErr='';render()},
   nav:function(t){setView(t.dataset.v)},
